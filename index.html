@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Foundations of Medical Education: An Interactive Session</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+        .module-section {
+            display: none;
+        }
+        .module-section.active {
+            display: block;
+        }
+        .nav-link {
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+        .nav-link.active {
+            background-color: #e0f2fe; /* light-sky-100 */
+            color: #0c4a6e; /* sky-900 */
+            border-left-color: #0ea5e9; /* sky-500 */
+        }
+        .feedback {
+            display: none;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 12px;
+        }
+        .feedback.correct {
+            background-color: #dcfce7; /* green-100 */
+            color: #166534; /* green-800 */
+            border-left: 4px solid #22c55e; /* green-500 */
+        }
+        .feedback.incorrect {
+            background-color: #fee2e2; /* red-100 */
+            color: #991b1b; /* red-800 */
+            border-left: 4px solid #ef4444; /* red-500 */
+        }
+        /* For accordion */
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        /* Custom styles for matching game */
+        .draggable-item {
+            cursor: grab;
+        }
+        .draggable-item.locked {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        .drop-zone {
+            transition: all 0.2s ease-in-out;
+        }
+        .drop-zone.over {
+            background-color: #dbeafe; /* blue-200 */
+            border-style: dashed;
+        }
+        .drop-zone.correct-match {
+            border-color: #22c55e;
+            background-color: #f0fdf4;
+        }
+        .drop-zone.incorrect-flash {
+            border-color: #ef4444;
+            animation: shake 0.5s;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        /* Strategy cards */
+        .strategy-card .feedback-content {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <div class="flex flex-col md:flex-row min-h-screen">
+        <!-- Sidebar Navigation -->
+        <aside class="w-full md:w-64 bg-white border-r border-slate-200 sticky top-0 h-screen shadow-sm">
+            <div class="p-6">
+                <h1 class="text-xl font-bold text-sky-800">MedEd Foundations</h1>
+                <p class="text-sm text-slate-500 mt-1">Interactive Session</p>
+            </div>
+            <nav id="navigation" class="mt-4 flex flex-col">
+                <a href="#module1" class="nav-link px-6 py-3 text-slate-600 hover:bg-slate-100 font-medium" data-module="module1">
+                    <i class="fa-solid fa-play w-6 mr-2"></i>Getting Started
+                </a>
+                <a href="#module2" class="nav-link px-6 py-3 text-slate-600 hover:bg-slate-100 font-medium" data-module="module2">
+                    <i class="fa-solid fa-brain w-6 mr-2"></i>Core Learning Theories
+                </a>
+                <a href="#module3" class="nav-link px-6 py-3 text-slate-600 hover:bg-slate-100 font-medium" data-module="module3">
+                    <i class="fa-solid fa-user-doctor w-6 mr-2"></i>Practice Scenarios
+                </a>
+                <a href="#module4" class="nav-link px-6 py-3 text-slate-600 hover:bg-slate-100 font-medium" data-module="module4">
+                    <i class="fa-solid fa-lightbulb w-6 mr-2"></i>Evidence-Based Strategies
+                </a>
+                <a href="#module5" class="nav-link px-6 py-3 text-slate-600 hover:bg-slate-100 font-medium" data-module="module5">
+                    <i class="fa-solid fa-flag-checkered w-6 mr-2"></i>Conclusion & Action Plan
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-6 md:p-10">
+            <!-- Module 1: Getting Started -->
+            <section id="module1" class="module-section">
+                <h2 class="text-3xl font-bold text-slate-800 mb-2">Welcome, Educator!</h2>
+                <p class="text-lg text-slate-600 mb-8">This session is designed to help you reflect on your role, share perspectives, and learn about foundational theories that can enhance your teaching practice.</p>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm mb-8 border border-slate-200">
+                    <h3 class="text-xl font-semibold mb-4">Why Bother with Theory?</h3>
+                    <p class="mb-4">Understanding learning theories is like having a diagnostic toolkit for teaching. It helps you:</p>
+                    <ul class="list-disc list-inside space-y-2 text-slate-700">
+                        <li>Understand <strong>why</strong> certain teaching methods work and others don't.</li>
+                        <li>Diagnose learner difficulties more effectively.</li>
+                        <li>Design instruction that is intentional, evidence-based, and impactful.</li>
+                    </ul>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm mb-8 border border-slate-200">
+                    <h3 class="text-xl font-semibold mb-4">Opening Poll: Your View on Educational Theory</h3>
+                    <p class="mb-4">Which statement best reflects your current view? (Select one)</p>
+                    <div id="poll1-options" class="space-y-3">
+                        <button onclick="selectPoll(this, 'poll1', 'incorrect')" class="w-full text-left p-4 bg-slate-100 hover:bg-sky-100 rounded-lg transition duration-200">A) It's not really necessary. Good teaching is an art based on experience and content knowledge.</button>
+                        <button onclick="selectPoll(this, 'poll1', 'correct')" class="w-full text-left p-4 bg-slate-100 hover:bg-sky-100 rounded-lg transition duration-200">B) Some basic knowledge might be helpful, but I don't need to be an expert.</button>
+                        <button onclick="selectPoll(this, 'poll1', 'incorrect')" class="w-full text-left p-4 bg-slate-100 hover:bg-sky-100 rounded-lg transition duration-200">C) It's fundamental. You can't be an effective teacher without understanding it.</button>
+                    </div>
+                    <div id="poll1-feedback-correct" class="feedback correct"><strong>Great perspective!</strong> While expertise isn't required, a foundational knowledge empowers you to be more intentional and effective in your teaching. This session is designed to give you just that.</div>
+                    <div id="poll1-feedback-incorrect" class="feedback incorrect"><strong>A common viewpoint.</strong> While experience is invaluable, theory provides a framework to understand *why* your experience works and helps you adapt when faced with new teaching challenges. Let's explore how it can complement your skills.</div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <h3 class="text-xl font-semibold mb-4">Guided Reflection</h3>
+                    <p class="mb-4 text-slate-600">Take a moment to reflect. Your entries are for your eyes only.</p>
+                    <div class="space-y-4">
+                        <div>
+                            <label for="reflection1" class="block font-medium text-slate-700 mb-1">Think about how you learned a complex clinical skill. What made it "stick"?</label>
+                            <textarea id="reflection1" rows="3" class="w-full p-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-sky-500 focus:border-sky-500"></textarea>
+                        </div>
+                        <div>
+                            <label for="reflection2" class="block font-medium text-slate-700 mb-1">In 1-2 sentences, what is your personal definition of "good teaching"?</label>
+                            <textarea id="reflection2" rows="2" class="w-full p-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-sky-500 focus:border-sky-500"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Module 2: Core Learning Theories -->
+            <section id="module2" class="module-section">
+                <h2 class="text-3xl font-bold text-slate-800 mb-8">Core Learning Theories in Medical Education</h2>
+
+                <div class="space-y-4" id="accordion-container">
+                    <!-- Behaviorism -->
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200">
+                        <button class="accordion-header w-full flex justify-between items-center p-6 text-left">
+                            <h3 class="text-xl font-semibold text-sky-800">Behaviorism</h3>
+                            <i class="fa-solid fa-chevron-down transition-transform"></i>
+                        </button>
+                        <div class="accordion-content px-6 pb-6">
+                            <p class="font-medium text-slate-700">Focuses on observable behaviors and reinforcement.</p>
+                            <p class="mt-2 text-slate-600">Learning is a change in behavior acquired through repetition, feedback, and reward. The mind is treated as a 'black box'.</p>
+                            <ul class="mt-4 list-disc list-inside space-y-2">
+                                <li><strong>Teacher's Role:</strong> To structure the environment, provide clear objectives, and deliver reinforcement (e.g., corrective feedback, praise).</li>
+                                <li><strong>MedEd Examples:</strong> OSCEs, simulation-based skills training (e.g., suturing, CPR), mastery learning protocols.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <!-- Cognitivism -->
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200">
+                        <button class="accordion-header w-full flex justify-between items-center p-6 text-left">
+                            <h3 class="text-xl font-semibold text-sky-800">Cognitivism</h3>
+                            <i class="fa-solid fa-chevron-down transition-transform"></i>
+                        </button>
+                        <div class="accordion-content px-6 pb-6">
+                            <p class="font-medium text-slate-700">Focuses on mental processes like memory and problem-solving.</p>
+                            <p class="mt-2 text-slate-600">Learning is an internal process of organizing information into mental schemas. New knowledge is built upon existing knowledge.</p>
+                            <ul class="mt-4 list-disc list-inside space-y-2">
+                                <li><strong>Teacher's Role:</strong> To organize information clearly, connect new concepts to prior knowledge, and facilitate the development of mental models (e.g., illness scripts).</li>
+                                <li><strong>MedEd Examples:</strong> Using concept maps, case-based discussions, problem representations ("one-liner" summaries).</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <!-- Experiential Learning -->
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200">
+                        <button class="accordion-header w-full flex justify-between items-center p-6 text-left">
+                            <h3 class="text-xl font-semibold text-sky-800">Experiential Learning</h3>
+                            <i class="fa-solid fa-chevron-down transition-transform"></i>
+                        </button>
+                        <div class="accordion-content px-6 pb-6">
+                            <p class="font-medium text-slate-700">Focuses on learning through doing and reflecting (Kolb's Cycle).</p>
+                            <p class="mt-2 text-slate-600">Knowledge is created through the transformation of experience. It's a cycle of concrete experience, reflective observation, abstract conceptualization, and active experimentation.</p>
+                            <ul class="mt-4 list-disc list-inside space-y-2">
+                                <li><strong>Teacher's Role:</strong> To provide authentic experiences, facilitate reflection, and help learners generalize from their experiences.</li>
+                                <li><strong>MedEd Examples:</strong> Workplace-based learning, clinical rotations, debriefing after a clinical event, reflective journaling.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <!-- Social Learning -->
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200">
+                        <button class="accordion-header w-full flex justify-between items-center p-6 text-left">
+                            <h3 class="text-xl font-semibold text-sky-800">Social Learning & Constructivism</h3>
+                            <i class="fa-solid fa-chevron-down transition-transform"></i>
+                        </button>
+                        <div class="accordion-content px-6 pb-6">
+                            <p class="font-medium text-slate-700">Focuses on learning as a social activity through observation and interaction.</p>
+                            <p class="mt-2 text-slate-600">We learn from one another by observing, imitating, and modeling. Knowledge is co-constructed within a community of practice.</p>
+                            <ul class="mt-4 list-disc list-inside space-y-2">
+                                <li><strong>Teacher's Role:</strong> To act as a role model, create a safe and collaborative learning environment, and guide learners' participation in the community.</li>
+                                <li><strong>MedEd Examples:</strong> Role modeling on rounds, mentorship, peer teaching, team-based learning.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Matching Game -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 mt-8">
+                    <h3 class="text-xl font-semibold mb-4">Check Your Understanding</h3>
+                    <p class="mb-4">Match the teaching scenario to the primary learning theory at play by dragging a theory to a scenario.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Drop Zones -->
+                        <div class="space-y-4">
+                             <div class="p-4 border-2 border-dashed border-slate-300 rounded-lg">
+                                <p class="font-semibold mb-2">Scenario A: A trainee practices a lumbar puncture in the sim lab, receiving corrective feedback until they achieve a target score.</p>
+                                <div class="drop-zone p-4 bg-slate-100 rounded-md min-h-[60px]" data-match="behaviorism"></div>
+                            </div>
+                            <div class="p-4 border-2 border-dashed border-slate-300 rounded-lg">
+                                <p class="font-semibold mb-2">Scenario B: A faculty member "thinks aloud," explaining their clinical reasoning process to a medical student during a complex case consultation.</p>
+                                <div class="drop-zone p-4 bg-slate-100 rounded-md min-h-[60px]" data-match="social"></div>
+                            </div>
+                            <div class="p-4 border-2 border-dashed border-slate-300 rounded-lg">
+                                <p class="font-semibold mb-2">Scenario C: After a challenging patient interaction, a supervisor asks a resident, "What can we take away from that experience?"</p>
+                                <div class="drop-zone p-4 bg-slate-100 rounded-md min-h-[60px]" data-match="experiential"></div>
+                            </div>
+                        </div>
+                        <!-- Draggable Items -->
+                        <div class="p-4 bg-slate-50 rounded-lg">
+                            <p class="font-semibold mb-3 text-center">Available Theories:</p>
+                            <div id="draggable-items-container" class="space-y-3">
+                                <div class="draggable-item p-3 bg-white border border-slate-300 rounded-lg shadow-sm text-center" draggable="true" data-theory="social">Social Learning</div>
+                                <div class="draggable-item p-3 bg-white border border-slate-300 rounded-lg shadow-sm text-center" draggable="true" data-theory="experiential">Experiential Learning</div>
+                                <div class="draggable-item p-3 bg-white border border-slate-300 rounded-lg shadow-sm text-center" draggable="true" data-theory="behaviorism">Behaviorism</div>
+                            </div>
+                             <p id="match-feedback" class="mt-4 text-center font-medium hidden p-3 rounded-md bg-green-100 text-green-800"></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Module 3: Practice Scenarios -->
+            <section id="module3" class="module-section">
+                <h2 class="text-3xl font-bold text-slate-800 mb-8">Putting Theory into Practice</h2>
+
+                <!-- Scenario 1 -->
+                <div class="bg-white p-6 rounded-xl shadow-sm mb-8 border border-slate-200">
+                    <h3 class="text-xl font-semibold mb-2">Scenario 1: The Overwhelmed Trainee</h3>
+                    <p class="mb-4 text-slate-600">A senior nurse informs you that a junior trainee on your team seems overwhelmed. They are often late with documentation and have been delegating tasks inappropriately, causing interprofessional friction.</p>
+                    <p class="font-medium mb-4">Which learning theory framework would be most useful for diagnosing this performance issue and planning feedback?</p>
+                    <div id="scenario1-options" class="space-y-3">
+                        <button onclick="selectScenario(this, 'scenario1', 'incorrect')" class="w-full text-left p-4 bg-slate-100 hover:bg-sky-100 rounded-lg transition duration-200">A) Experiential Learning (The trainee just needs more experience on the wards).</button>
+                        <button onclick="selectScenario(this, 'scenario1', 'correct')" class="w-full text-left p-4 bg-slate-100 hover:bg-sky-100 rounded-lg transition duration-200">B) Behaviorism & Social Learning (A combined approach is needed).</button>
+                        <button onclick="selectScenario(this, 'scenario1', 'incorrect')" class="w-full text-left p-4 bg-slate-100 hover:bg-sky-100 rounded-lg transition duration-200">C) Cognitivism (The trainee likely has a knowledge deficit about hospital policies).</button>
+                    </div>
+                    <div id="scenario1-feedback-correct" class="feedback correct"><strong>Excellent choice.</strong> This is a complex issue. A <strong>Behavioral</strong> framework helps by setting clear, observable performance goals (e.g., "Documentation completed by 5 PM"). A <strong>Social Learning</strong> lens prompts reflection on team dynamics and the role modeling they've observed regarding interprofessional collaboration.</div>
+                    <div id="scenario1-feedback-incorrect" class="feedback incorrect"><strong>Consider a broader view.</strong> While that theory might play a role, this is a multi-faceted problem. The most effective approach combines setting clear behavioral expectations with addressing the social and environmental context.</div>
+                </div>
+
+                <!-- Scenario 2 -->
+                 <div class="bg-white p-6 rounded-xl shadow-sm mb-8 border border-slate-200">
+                    <h3 class="text-xl font-semibold mb-2">Scenario 2: The Disengaged Learner</h3>
+                    <p class="mb-4 text-slate-600">You overhear a medical student on a busy clinical rotation saying, "I feel like I'm not learning anything. The teams are so busy, and I have no idea what I'm supposed to be doing."</p>
+                    <p class="font-medium mb-4">Drawing on Adult Learning Principles, what is the most effective first step?</p>
+                    <div id="scenario2-options" class="space-y-3">
+                        <button onclick="selectScenario(this, 'scenario2', 'correct')" class="w-full text-left p-4 bg-slate-100 hover:bg-sky-100 rounded-lg transition duration-200">A) Involve them in planning their week, asking "What is one learning goal you have?" and connecting them to relevant patient cases.</button>
+                        <button onclick="selectScenario(this, 'scenario2', 'incorrect')" class="w-full text-left p-4 bg-slate-100 hover:bg-sky-100 rounded-lg transition duration-200">B) Tell them to read more textbooks after hours to build their knowledge base independently.</button>
+                        <button onclick="selectScenario(this, 'scenario2', 'incorrect')" class="w-full text-left p-4 bg-slate-100 hover:bg-sky-100 rounded-lg transition duration-200">C) Set up a series of lectures to cover the required content for the rotation.</button>
+                    </div>
+                    <div id="scenario2-feedback-correct" class="feedback correct"><strong>Exactly.</strong> This approach respects key adult learning principles. It makes the learner an active participant in their education (<strong>involvement</strong>), connects learning to their immediate context (<strong>relevance</strong>), and frames learning around clinical problems (<strong>problem-centered</strong>).</div>
+                    <div id="scenario2-feedback-incorrect" class="feedback incorrect"><strong>Think about learner agency.</strong> Passive approaches like lectures or independent reading don't address the core feeling of disconnection. The best strategy empowers the learner by involving them directly in their educational plan.</div>
+                </div>
+            </section>
+
+            <!-- Module 4: Evidence-Based Learning Strategies -->
+            <section id="module4" class="module-section">
+                 <h2 class="text-3xl font-bold text-slate-800 mb-2">From Theory to Strategy: The Science of Learning</h2>
+                 <p class="text-lg text-slate-600 mb-8">The theories you just explored, particularly <strong>Cognitivism</strong>, paved the way for the "Science of Learning." This field researches how our brains actually process and retain information. Now, let's move from the 'why' (theories) to the 'how'—practical, evidence-based strategies you can use and teach.</p>
+                
+                 <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <h3 class="text-xl font-semibold">Challenge: Helping a Learner Study Effectively</h3>
+                    <p class="my-4 text-slate-600">Imagine a trainee tells you: <i class="text-slate-700">"I spend hours re-reading my notes for the exam, but the information just doesn't stick. I feel like I'm wasting my time."</i></p>
+                    <p class="mb-6 font-medium">Which of the following strategies would you recommend? (Click each card to see why it's effective).</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="strategy-card border border-slate-200 rounded-lg shadow-sm hover:shadow-md transition-shadow cursor-pointer" onclick="toggleStrategy(this)">
+                            <div class="p-4">
+                                <h4 class="font-semibold text-sky-800">Retrieval Practice</h4>
+                                <div class="feedback-content mt-2 text-slate-700 bg-sky-50 p-3 rounded-md">
+                                    <p><strong>Excellent Choice!</strong> This is one of the most powerful strategies. Actively recalling information (e.g., flashcards, self-quizzing) strengthens memory traces far more than passive re-reading.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="strategy-card border border-slate-200 rounded-lg shadow-sm hover:shadow-md transition-shadow cursor-pointer" onclick="toggleStrategy(this)">
+                            <div class="p-4">
+                                <h4 class="font-semibold text-sky-800">Spaced Practice</h4>
+                                <div class="feedback-content mt-2 text-slate-700 bg-sky-50 p-3 rounded-md">
+                                    <p><strong>Excellent Choice!</strong> This works hand-in-hand with retrieval. Instead of cramming, spacing out study sessions over time interrupts forgetting and builds long-term retention.</p>
+                                </div>
+                            </div>
+                        </div>
+                         <div class="strategy-card border border-slate-200 rounded-lg shadow-sm hover:shadow-md transition-shadow cursor-pointer" onclick="toggleStrategy(this)">
+                            <div class="p-4">
+                                <h4 class="font-semibold text-sky-800">Elaboration</h4>
+                                <div class="feedback-content mt-2 text-slate-700 bg-sky-50 p-3 rounded-md">
+                                    <p><strong>Very helpful.</strong> This deepens understanding. By asking "how" and "why," the learner connects new information to what they already know, creating a richer mental model that's easier to recall.</p>
+                                </div>
+                            </div>
+                        </div>
+                         <div class="strategy-card border border-slate-200 rounded-lg shadow-sm hover:shadow-md transition-shadow cursor-pointer" onclick="toggleStrategy(this)">
+                            <div class="p-4">
+                                <h4 class="font-semibold text-sky-800">Interleaving</h4>
+                                <div class="feedback-content mt-2 text-slate-700 bg-sky-50 p-3 rounded-md">
+                                    <p><strong>Good for differentiation.</strong> Switching between topics (e.g., cardiology, then nephrology) makes learning harder in the short term but helps the brain distinguish between concepts, leading to better long-term application.</p>
+                                </div>
+                            </div>
+                        </div>
+                         <div class="strategy-card border border-slate-200 rounded-lg shadow-sm hover:shadow-md transition-shadow cursor-pointer" onclick="toggleStrategy(this)">
+                            <div class="p-4">
+                                <h4 class="font-semibold text-sky-800">Concrete Examples</h4>
+                                <div class="feedback-content mt-2 text-slate-700 bg-sky-50 p-3 rounded-md">
+                                    <p><strong>Crucial for understanding.</strong> Linking an abstract idea (e.g., metabolic acidosis) to a concrete case or example makes it less theoretical and easier to grasp and remember.</p>
+                                </div>
+                            </div>
+                        </div>
+                         <div class="strategy-card border border-slate-200 rounded-lg shadow-sm hover:shadow-md transition-shadow cursor-pointer" onclick="toggleStrategy(this)">
+                            <div class="p-4">
+                                <h4 class="font-semibold text-sky-800">Dual Coding</h4>
+                                <div class="feedback-content mt-2 text-slate-700 bg-sky-50 p-3 rounded-md">
+                                    <p><strong>Enhances memory.</strong> Combining words with visuals (e.g., drawing a diagram of the coagulation cascade while reading about it) creates two pathways for recall, making the memory more robust.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                 </div>
+            </section>
+
+             <!-- Module 5: Conclusion -->
+            <section id="module5" class="module-section">
+                <h2 class="text-3xl font-bold text-slate-800 mb-4">Key Takeaways & Your Action Plan</h2>
+                <div class="bg-sky-700 text-white p-8 rounded-xl shadow-lg text-center">
+                    <p class="text-2xl font-semibold italic">The fundamental shift is from asking...</p>
+                    <p class="text-xl my-4">"What do I want to teach them?"</p>
+                    <p class="text-2xl font-semibold italic">...to asking...</p>
+                    <p class="text-2xl mt-4 font-bold">"Who are my learners, what do they need, and how will they best learn it?"</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm mt-8 border border-slate-200">
+                    <h3 class="text-xl font-semibold mb-4">Your Personal Action Plan</h3>
+                    <p class="mb-4 text-slate-600">Based on what you've learned, what is <strong>one new strategy</strong> you will try in your teaching or <strong>one change</strong> you will make in how you give feedback this month? Committing to one small change is a powerful way to start.</p>
+                    <div>
+                        <label for="actionplan" class="block font-medium text-slate-700 mb-1">My commitment:</label>
+                        <textarea id="actionplan" rows="4" class="w-full p-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-sky-500 focus:border-sky-500" placeholder="e.g., I will try using the 'think-aloud' technique during my next case discussion. or, I will ask my trainees to set one learning goal at the start of the week."></textarea>
+                    </div>
+                </div>
+
+                <div class="mt-8 text-center text-slate-500">
+                    <p>Thank you for participating in this session.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const navLinks = document.querySelectorAll('.nav-link');
+        const sections = document.querySelectorAll('.module-section');
+        const accordionHeaders = document.querySelectorAll('.accordion-header');
+        
+        // --- Navigation Logic ---
+        function showModule(moduleId) {
+            sections.forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(moduleId).classList.add('active');
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.dataset.module === moduleId) {
+                    link.classList.add('active');
+                }
+            });
+            window.scrollTo(0, 0);
+        }
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const moduleId = this.dataset.module;
+                showModule(moduleId);
+            });
+        });
+        
+        // Show the first module by default
+        showModule('module1');
+
+        // --- Accordion Logic ---
+        accordionHeaders.forEach(header => {
+            header.addEventListener('click', () => {
+                const content = header.nextElementSibling;
+                const icon = header.querySelector('i');
+                
+                header.parentElement.classList.toggle('open');
+
+                if (content.style.maxHeight) {
+                    content.style.maxHeight = null;
+                    icon.classList.remove('rotate-180');
+                } else {
+                    document.querySelectorAll('.accordion-content').forEach(c => c.style.maxHeight = null);
+                    document.querySelectorAll('.accordion-header i').forEach(i => i.classList.remove('rotate-180'));
+                    
+                    content.style.maxHeight = content.scrollHeight + "px";
+                    icon.classList.add('rotate-180');
+                }
+            });
+        });
+
+        // --- Drag and Drop Matching Game Logic ---
+        const draggables = document.querySelectorAll('.draggable-item');
+        const dropZones = document.querySelectorAll('.drop-zone');
+        const draggableContainer = document.getElementById('draggable-items-container');
+        let draggedItem = null;
+
+        draggables.forEach(draggable => {
+            draggable.addEventListener('dragstart', (e) => {
+                draggedItem = e.target;
+                setTimeout(() => { e.target.style.opacity = '0.5'; }, 0);
+            });
+
+            draggable.addEventListener('dragend', (e) => {
+                setTimeout(() => { e.target.style.opacity = '1'; draggedItem = null; }, 0);
+            });
+        });
+
+        dropZones.forEach(zone => {
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                if (!zone.classList.contains('correct-match')) {
+                    zone.classList.add('over');
+                }
+            });
+
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('over');
+            });
+
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.classList.remove('over');
+                if (draggedItem && !zone.hasChildNodes() && !draggedItem.classList.contains('locked')) {
+                    const isMatch = zone.dataset.match === draggedItem.dataset.theory;
+                    if (isMatch) {
+                        zone.appendChild(draggedItem);
+                        draggedItem.classList.add('locked');
+                        zone.classList.add('correct-match');
+                        checkAllMatches();
+                    } else {
+                        zone.classList.add('incorrect-flash');
+                        setTimeout(() => { zone.classList.remove('incorrect-flash'); }, 500);
+                    }
+                }
+            });
+        });
+        
+        function checkAllMatches() {
+            const correctCount = document.querySelectorAll('.drop-zone.correct-match').length;
+            if (correctCount === dropZones.length) {
+                const feedbackEl = document.getElementById('match-feedback');
+                feedbackEl.textContent = 'Perfect! You matched all theories correctly.';
+                feedbackEl.classList.remove('hidden');
+            }
+        }
+    });
+
+    // --- Interactive Poll/Quiz Logic ---
+    function disableButtons(containerId) {
+        document.querySelectorAll(`#${containerId} button`).forEach(button => {
+            button.disabled = true;
+            button.classList.remove('hover:bg-sky-100');
+            button.style.cursor = 'default';
+        });
+    }
+
+    function selectPoll(selectedButton, pollId, type) {
+        disableButtons(`${pollId}-options`);
+        selectedButton.style.backgroundColor = '#bae6fd'; // sky-200
+        selectedButton.style.borderColor = '#0ea5e9'; // sky-500
+        selectedButton.style.borderWidth = '2px';
+        document.getElementById(`${pollId}-feedback-${type}`).style.display = 'block';
+    }
+
+    function selectScenario(selectedButton, scenarioId, type) {
+        disableButtons(`${scenarioId}-options`);
+        selectedButton.style.backgroundColor = '#bae6fd'; // sky-200
+        selectedButton.style.borderColor = '#0ea5e9'; // sky-500
+        selectedButton.style.borderWidth = '2px';
+        document.getElementById(`${scenarioId}-feedback-${type}`).style.display = 'block';
+    }
+    
+    function toggleStrategy(card) {
+        const feedback = card.querySelector('.feedback-content');
+        const isVisible = feedback.style.display === 'block';
+        
+        // Optional: close others when one is opened
+        // document.querySelectorAll('.strategy-card .feedback-content').forEach(f => f.style.display = 'none');
+        // document.querySelectorAll('.strategy-card').forEach(c => c.classList.remove('ring-2', 'ring-sky-500'));
+
+        if (isVisible) {
+            feedback.style.display = 'none';
+            card.classList.remove('ring-2', 'ring-sky-500');
+        } else {
+            feedback.style.display = 'block';
+            card.classList.add('ring-2', 'ring-sky-500');
+        }
+    }
+
+</script>
+
+</body>
+</html>
+
